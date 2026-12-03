@@ -4,36 +4,27 @@ The metadata enabled wiki engine.
 
 ## Working on the Wiki Engine
 
-### Envrionment Setup
+### Environment Setup
 
-Follow the official [install
-instructions](https://asdf-vm.com/guide/getting-started.html) and then install
-the necessary plugins:
-
-    $ asdf plugin add poetry
-    $ asdf plugin add pre-commit
-    $ asdf plugin add python
-
-Now install the required tooling:
-
-    $ asdf install
+First, follow the official [`uv` install
+instructions](https://docs.astral.sh/uv/getting-started/installation/).
 
 Install Python requirements:
 
-    $ poetry install
+    $ uv sync --locked
 
 Prepare the database:
 
-    $ poetry run flask -A diamond.app db upgrade
-    $ poetry run flask -A diamond.app load-fixtures
+    $ uv run flask -A diamond.app db upgrade
+    $ uv run flask -A diamond.app load-fixtures
 
 Run the wiki engine:
 
-    $ poetry run flask -A diamond.app run
+    $ uv run flask -A diamond.app run
 
 ### Testing
 
-    $ poetry run pytest
+    $ uv run pytest
 
 
 ## Configuration
@@ -84,38 +75,12 @@ Although full code base coverage is the goal, testing is a work in progress.
 
 ### Manual tests using `pytest`
 
-The simplest way to run the tests is through calling `pytest` in which case
-whatever environment you have setup is used. This is what developpers do more
-often than not, reusing their development environment:
+Run the tests in the project's uv environment:
 
-First, a virtual environment with the project's dependencies is needed:
-
-    $ virtualenv env
-    $ source env/bin/activate
-    $ pip install -r requirements.txt
-
-Then, `pytest` can be called:
-
-    $ pytest
+    $ uv run pytest
 
 ### Manual tests using `tox`
 
-A more complex way to run the tests is through calling `tox` in which case
-environment and dependencies are handled automatically. In `tox.ini` several
-Python versions can be configured as test environments (currently Python 2.7
-and 3.5 are supported).
+Run the tests in a separate Python 3.12 environment:
 
-Using this method still relies on `pytest` so these must be configured
-properly. It also expects the project to be `setuptools` -ready so that must be
-configured properly as well.
-
-You'll need `tox` installed (in this case in a virtual environment to avoid
-polluting your system):
-
-    $ virtualenv env
-    $ source env/bin/activate
-    $ pip install tox
-
-Then, `tox` can be called:
-
-    $ tox
+    $ uvx tox

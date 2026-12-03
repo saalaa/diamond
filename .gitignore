@@ -1,5 +1,6 @@
 .sw?
 .tox/
+.venv/
 dist/
 .cache/
 .eggs/
