@@ -20,31 +20,28 @@
 import datetime
 
 from diamond.db import db
-from diamond.utils import cached_property
 from diamond.models import Document
+from diamond.utils import cached_property
 
 
 class Notification(db.Model):
-    __tablename__ = 'notifications'
+    __tablename__ = "notifications"
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"))
     slug = db.Column(db.String, nullable=False)
     reason = db.Column(db.String, nullable=False)
     active = db.Column(db.Boolean, nullable=False, default=True)
-    timestamp = db.Column(db.DateTime, nullable=False,
-            default=datetime.datetime.utcnow)
+    timestamp = db.Column(db.DateTime, nullable=False, default=datetime.datetime.utcnow)
 
-    user = db.relationship('User')
+    user = db.relationship("User")
 
     @classmethod
     def get(cls, id=None, slug=None, user=None, active=None):
-        query = Notification.query \
-                .order_by(db.desc(Notification.timestamp))
+        query = Notification.query.order_by(db.desc(Notification.timestamp))
 
         if id is not None:
-            return query.filter(Notification.id == id) \
-                    .one_or_none()
+            return query.filter(Notification.id == id).one_or_none()
 
         if active is not None:
             query = query.filter(Notification.active == active)
@@ -62,10 +59,12 @@ class Notification(db.Model):
 
     @classmethod
     def exists(cls, slug, user):
-        return Notification.query \
-                .filter(Notification.slug == slug) \
-                .filter(Notification.user_id == user.id) \
-                .count() != 0
+        return (
+            Notification.query.filter(Notification.slug == slug)
+            .filter(Notification.user_id == user.id)
+            .count()
+            != 0
+        )
 
     @classmethod
     def add(cls, slug, user, reason):
@@ -84,20 +83,19 @@ class Notification(db.Model):
             if not notification.user.notifications:
                 continue
 
-            notification.user.sendmail('modified', slug=page.slug)
+            notification.user.sendmail("modified", slug=page.slug)
 
     @cached_property
     def ymd(self):
-        return self.timestamp.strftime('%Y-%m-%d') if self.timestamp else None
+        return self.timestamp.strftime("%Y-%m-%d") if self.timestamp else None
 
     @cached_property
     def hm(self):
-        return self.timestamp.strftime('%H:%M') if self.timestamp else None
+        return self.timestamp.strftime("%H:%M") if self.timestamp else None
 
     @cached_property
     def ymd_hm(self):
-        return self.timestamp.strftime('%Y-%m-%d %H:%M') if self.timestamp \
-                else None
+        return self.timestamp.strftime("%Y-%m-%d %H:%M") if self.timestamp else None
 
     @cached_property
     def page(self):
@@ -109,8 +107,11 @@ class Notification(db.Model):
         return self
 
 
-db.Index('idx_notification_slug_active', Notification.slug,
-        Notification.active)
-db.Index('idx_notification_user_id', Notification.user_id)
-db.Index('idx_notification_slug_user_id_', Notification.slug,
-        Notification.user_id, unique=True)
+db.Index("idx_notification_slug_active", Notification.slug, Notification.active)
+db.Index("idx_notification_user_id", Notification.user_id)
+db.Index(
+    "idx_notification_slug_user_id_",
+    Notification.slug,
+    Notification.user_id,
+    unique=True,
+)

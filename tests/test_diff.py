@@ -21,65 +21,68 @@ from diamond.diff import unified_diff
 
 
 def test_unified_diff():
-    class run_unified_diff():
+    class run_unified_diff:
         def __init__(self, a, b, titles=False):
-            self.a = a.replace(' ', '\n')
-            self.b = b.replace(' ', '\n')
+            self.a = a.replace(" ", "\n")
+            self.b = b.replace(" ", "\n")
             self.titles = titles
 
         def __enter__(self):
-            data = unified_diff(self.a, self.b, 'AAA', 'BBB') if self.titles \
-                    else unified_diff(self.a, self.b)
+            data = (
+                unified_diff(self.a, self.b, "AAA", "BBB")
+                if self.titles
+                else unified_diff(self.a, self.b)
+            )
 
             data = list(data)
 
-            return '\n'.join(data)
+            return "\n".join(data)
 
         def __exit__(self, *args, **kwargs):
             pass
 
-    with run_unified_diff('', '', True) as diff:
-        assert 'AAA' in diff
-        assert 'BBB' in diff
+    with run_unified_diff("", "", True) as diff:
+        assert "AAA" in diff
+        assert "BBB" in diff
 
-    with run_unified_diff('', '') as diff:
-        assert 'AAA' not in diff
-        assert 'BBB' not in diff
+    with run_unified_diff("", "") as diff:
+        assert "AAA" not in diff
+        assert "BBB" not in diff
 
-    with run_unified_diff('x', 'x') as diff:
-        assert 'line-old' not in diff
-        assert 'line-new' not in diff
-        assert 'chunk-deleted' not in diff
-        assert 'chunk-added' not in diff
+    with run_unified_diff("x", "x") as diff:
+        assert "line-old" not in diff
+        assert "line-new" not in diff
+        assert "chunk-deleted" not in diff
+        assert "chunk-added" not in diff
 
-    with run_unified_diff('x xax x', 'x xbx x') as diff:
-        assert 'line-old' in diff
-        assert 'line-new' in diff
-        assert 'chunk-deleted' in diff
-        assert 'chunk-added' in diff
+    with run_unified_diff("x xax x", "x xbx x") as diff:
+        assert "line-old" in diff
+        assert "line-new" in diff
+        assert "chunk-deleted" in diff
+        assert "chunk-added" in diff
 
-        assert 'chunk-changed' not in diff
+        assert "chunk-changed" not in diff
 
-    with run_unified_diff('a', 'b') as diff:
-        assert 'line-old' in diff
-        assert 'line-new' in diff
-        assert 'chunk-deleted' in diff
-        assert 'chunk-added' in diff
+    with run_unified_diff("a", "b") as diff:
+        assert "line-old" in diff
+        assert "line-new" in diff
+        assert "chunk-deleted" in diff
+        assert "chunk-added" in diff
 
-        assert 'chunk-changed' not in diff
+        assert "chunk-changed" not in diff
 
-    with run_unified_diff('xxx', 'x xxx') as diff:
-        assert 'line-old' not in diff
-        assert 'line-new' in diff
-        assert 'chunk-deleted' not in diff
-        assert 'chunk-added' not in diff
+    with run_unified_diff("xxx", "x xxx") as diff:
+        assert "line-old" not in diff
+        assert "line-new" in diff
+        assert "chunk-deleted" not in diff
+        assert "chunk-added" not in diff
 
-        assert 'chunk-changed' not in diff
+        assert "chunk-changed" not in diff
 
-    with run_unified_diff('x xxx', 'xxx') as diff:
-        assert 'line-old' in diff
-        assert 'line-new' not in diff
-        assert 'chunk-deleted' not in diff
-        assert 'chunk-added' not in diff
+    with run_unified_diff("x xxx", "xxx") as diff:
+        assert "line-old" in diff
+        assert "line-new" not in diff
+        assert "chunk-deleted" not in diff
+        assert "chunk-added" not in diff
 
-        assert 'chunk-changed' not in diff
+        assert "chunk-changed" not in diff

@@ -30,19 +30,21 @@ class RedirectProcessor(BlockProcessor):
         super(RedirectProcessor, self).__init__(parser)
 
     def test(self, parent, block):
-        return block.startswith('@redirect')
+        return block.startswith("@redirect")
 
     def run(self, parent, blocks):
         block = blocks.pop(0)
 
-        (directive, rest) = block.split(' ', 1)
+        directive, rest = block.split(" ", 1)
 
         self.md.Redirect = json.loads(rest)
 
-        blocks.insert(0, '    ' + block)
+        blocks.insert(0, "    " + block)
 
 
 class RedirectExtension(Extension):
     def extendMarkdown(self, md):
         md.registerExtension(self)
-        md.parser.blockprocessors.register(RedirectProcessor(md, md.parser), 'redirect', 100)
+        md.parser.blockprocessors.register(
+            RedirectProcessor(md, md.parser), "redirect", 100
+        )

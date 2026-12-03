@@ -19,17 +19,21 @@
 
 # The import statement below allows exporting symbol, hence the NOQA marker.
 
-from flask_login import current_user # NOQA
-
+from flask import flash, redirect, render_template, request, url_for
 from flask_babel import gettext as _
-from flask import request, render_template, redirect, url_for, flash
-from flask_login import LoginManager, login_user, logout_user, \
-        login_required, AnonymousUserMixin
+from flask_login import current_user  # NOQA
+from flask_login import (
+    AnonymousUserMixin,
+    LoginManager,
+    login_required,
+    login_user,
+    logout_user,
+)
 
 from diamond.app import app
 from diamond.db import db
-from diamond.models import User, Token
-from diamond.maths import hash, generate
+from diamond.maths import generate, hash
+from diamond.models import Token, User
 
 
 class AnonymousUser(AnonymousUserMixin):
@@ -38,7 +42,7 @@ class AnonymousUser(AnonymousUserMixin):
 
 login_manager = LoginManager(app)
 login_manager.anonymous_user = AnonymousUser
-login_manager.login_view = 'sign_in'
+login_manager.login_view = "sign_in"
 
 
 @login_manager.user_loader
@@ -46,35 +50,34 @@ def user_loader(user_id):
     return User.get(id=user_id) if user_id else None
 
 
-@app.route('/auth/sign-up', methods=['GET', 'POST'])
+@app.route("/auth/sign-up", methods=["GET", "POST"])
 def sign_up():
     def respond(message=None):
         if message:
             flash(message)
 
-        (result, question) = generate()
+        result, question = generate()
         checksum = hash(result)
 
-        return render_template('sign-up.j2', question=question,
-                checksum=checksum)
+        return render_template("sign-up.j2", question=question, checksum=checksum)
 
-    if request.method == 'GET':
+    if request.method == "GET":
         return respond()
 
-    checksum = request.form['checksum']
-    email = request.form['email']
-    password = request.form['password']
-    name = request.form['name']
-    answer = request.form['answer']
+    checksum = request.form["checksum"]
+    email = request.form["email"]
+    password = request.form["password"]
+    name = request.form["name"]
+    answer = request.form["answer"]
 
     if hash(answer) != checksum:
-        return respond(_('You failed to answer the simple maths question'))
+        return respond(_("You failed to answer the simple maths question"))
 
     if User.exists(email=email):
-        return respond(_('This email address is already in use'))
+        return respond(_("This email address is already in use"))
 
     if User.exists(name=name):
-        return respond(_('This name is already in use'))
+        return respond(_("This name is already in use"))
 
     is_first = User.is_first()
 
@@ -92,53 +95,55 @@ def sign_up():
 
     login_user(user)
 
-    user.sendmail('welcome', token=token.digest)
+    user.sendmail("welcome", token=token.digest)
 
-    return redirect(url_for('user_dashboard'))
+    return redirect(url_for("user_dashboard"))
 
 
-@app.route('/auth/sign-in', methods=['GET', 'POST'])
+@app.route("/auth/sign-in", methods=["GET", "POST"])
 def sign_in():
     def respond(message=None):
         if message:
             flash(message)
 
-        return render_template('sign-in.j2')
+        return render_template("sign-in.j2")
 
-    if request.method == 'GET':
+    if request.method == "GET":
         return respond()
 
-    email = request.form['email']
-    password = request.form['password']
+    email = request.form["email"]
+    password = request.form["password"]
 
     user = User.get(email)
 
     if not user or not user.check_password(password):
-        return respond(_('Wrong user name or password'))
+        return respond(_("Wrong user name or password"))
 
     login_user(user)
 
-    if 'next' in request.args:
-        return redirect(request.args.get('next'))
+    if "next" in request.args:
+        return redirect(request.args.get("next"))
 
-    return redirect(url_for('user_dashboard'))
+    return redirect(url_for("user_dashboard"))
 
 
-@app.route('/auth/sign-out')
+@app.route("/auth/sign-out")
 @login_required
 def sign_out():
     logout_user()
-    return redirect(url_for('read'))
+    return redirect(url_for("read"))
 
 
-@app.route('/auth/confirm/<token>')
+@app.route("/auth/confirm/<token>")
 @login_required
 def confirm(token):
     token = Token.get(current_user, token)
 
     if not token.valid(current_user.email):
-        return render_template('error.j2', error=_('The token supplied is '
-            'invalid')), 403
+        return (
+            render_template("error.j2", error=_("The token supplied is " "invalid")),
+            403,
+        )
 
     current_user.validated = True
     current_user.save()
@@ -146,4 +151,4 @@ def confirm(token):
     db.session.delete(token)
     db.session.commit()
 
-    return redirect(url_for('user_dashboard'))
+    return redirect(url_for("user_dashboard"))

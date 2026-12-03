@@ -18,14 +18,15 @@
 # Diamond wiki. If not, see <http://www.gnu.org/licenses/>.
 
 from slugify import slugify
+
 from diamond.app import app
 
 
-@app.template_filter('slugify')
+@app.template_filter("slugify")
 def slugify_filter(text):
     return slugify(text)
 
 
-@app.template_filter('pluralize')
+@app.template_filter("pluralize")
 def pluralize(number, singular, plural):
     return (singular if number <= 1 else plural) % number

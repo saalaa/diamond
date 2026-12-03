@@ -21,9 +21,9 @@ import pytest
 import six
 
 from diamond.caching import cached_body, invalidator
+from diamond.db import db
 from diamond.models import Document
 from diamond.redis import redis
-from diamond.db import db
 
 
 @pytest.fixture
@@ -35,35 +35,33 @@ def database(client):
 
 
 def test_cached_body(client, database):
-    data = cached_body(Document(slug='a', title='A', body='xxx', active=False),
-            'cache-')
+    data = cached_body(
+        Document(slug="a", title="A", body="xxx", active=False), "cache-"
+    )
 
-    assert 'xxx' in data
-    assert not redis.get('cache-a')
+    assert "xxx" in data
+    assert not redis.get("cache-a")
 
-    data = cached_body(Document(slug='b', title='B', body='xxx', active=True),
-            'cache-')
+    data = cached_body(Document(slug="b", title="B", body="xxx", active=True), "cache-")
 
-    assert 'xxx' in data
-    assert six.b('xxx') in redis.get('cache-b')
+    assert "xxx" in data
+    assert six.b("xxx") in redis.get("cache-b")
 
-    data = cached_body(Document(slug='b', title='B', body='xxx', active=True),
-            'cache-')
+    data = cached_body(Document(slug="b", title="B", body="xxx", active=True), "cache-")
 
-    assert 'xxx' in data
-    assert six.b('xxx') in redis.get('cache-b')
+    assert "xxx" in data
+    assert six.b("xxx") in redis.get("cache-b")
 
 
 def test_invalidator(client, database):
-    @invalidator('cache-')
+    @invalidator("cache-")
     def fake_endpoint():
-        return 'response'
+        return "response"
 
-    data = cached_body(Document(slug='c', title='C', body='xxx', active=True),
-            'cache-')
+    data = cached_body(Document(slug="c", title="C", body="xxx", active=True), "cache-")
 
-    assert 'xxx' in data
-    assert six.b('xxx') in redis.get('cache-c')
+    assert "xxx" in data
+    assert six.b("xxx") in redis.get("cache-c")
 
     # with app.test_request_context('/', method='POST'):
     #     request.view_args['slug'] = 'c'

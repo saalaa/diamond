@@ -22,39 +22,37 @@ import traceback
 from celery import Celery
 from flask import g
 from flask_babel import gettext as _
-from flask_mail import Message
 from flask_babel import refresh
+from flask_mail import Message
 
 from diamond.app import app
+from diamond.emails import EMAIL_CONFIRMATION, EMAIL_MODIFIED, EMAIL_WELCOME
 from diamond.mail import mail, with_mail
 from diamond.models import param
-from diamond.emails import (
-    EMAIL_WELCOME, EMAIL_CONFIRMATION, EMAIL_MODIFIED
-)
 
-celery = Celery('tasks', broker=app.config['REDIS_URL'])
+celery = Celery("tasks", broker=app.config["REDIS_URL"])
 
 
 def with_celery():
-    return 'sqlite://' not in app.config['REDIS_URL']
+    return "sqlite://" not in app.config["REDIS_URL"]
 
 
 def send_email(context, subject, body, params):
     if not with_mail():
         return
 
-    recipients = [
-        context['user']['email']
-    ]
+    recipients = [context["user"]["email"]]
 
-    params.update({
-        'scheme': context['scheme'],
-        'host': context['host'],
-        'service': param('title', 'Diamond wiki')
-    })
+    params.update(
+        {
+            "scheme": context["scheme"],
+            "host": context["host"],
+            "service": param("title", "Diamond wiki"),
+        }
+    )
 
     with app.app_context():
-        g.locale = context['locale']
+        g.locale = context["locale"]
 
         refresh()
 
@@ -66,30 +64,22 @@ def send_email(context, subject, body, params):
         try:
             mail.send(message)
         except:
-            app.logger.error(
-                traceback.format_exc().strip()
-            )
+            app.logger.error(traceback.format_exc().strip())
 
 
 @celery.task
 def send_welcome(context, token):
-    subject = 'Welcome'
-    send_email(context, subject, EMAIL_WELCOME, {
-        'token': token
-    })
+    subject = "Welcome"
+    send_email(context, subject, EMAIL_WELCOME, {"token": token})
 
 
 @celery.task
 def send_confirmation(context, token):
-    subject = 'Confirm your email address'
-    send_email(context, subject, EMAIL_CONFIRMATION, {
-        'token': token
-    })
+    subject = "Confirm your email address"
+    send_email(context, subject, EMAIL_CONFIRMATION, {"token": token})
 
 
 @celery.task
 def send_modified(context, slug):
-    subject = 'A page has been modified'
-    send_email(context, subject, EMAIL_MODIFIED, {
-        'slug': slug
-    })
+    subject = "A page has been modified"
+    send_email(context, subject, EMAIL_MODIFIED, {"slug": slug})

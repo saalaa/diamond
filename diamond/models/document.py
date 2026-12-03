@@ -20,27 +20,26 @@
 import datetime
 
 from diamond.db import db
-from diamond.utils import cached_property, memoized
 from diamond.models.metadata import Metadata
+from diamond.utils import cached_property, memoized
 
-DEFAULT_BODY = '# %(slug)s\n\nDescribe [[%(slug)s]] here.'
+DEFAULT_BODY = "# %(slug)s\n\nDescribe [[%(slug)s]] here."
 
 
 class Document(db.Model):
-    __tablename__ = 'documents'
+    __tablename__ = "documents"
 
     id = db.Column(db.Integer, primary_key=True)
     slug = db.Column(db.String, nullable=False)
     title = db.Column(db.String, nullable=False)
     body = db.Column(db.Text, nullable=False)
     bytes_delta = db.Column(db.Integer, nullable=False, default=0)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"))
     comment = db.Column(db.Text)
     active = db.Column(db.Boolean, nullable=False, default=False)
-    timestamp = db.Column(db.DateTime, nullable=False,
-            default=datetime.datetime.utcnow)
+    timestamp = db.Column(db.DateTime, nullable=False, default=datetime.datetime.utcnow)
 
-    user = db.relationship('User')
+    user = db.relationship("User")
 
     @property
     def initial(self):
@@ -48,16 +47,15 @@ class Document(db.Model):
 
     @cached_property
     def ymd(self):
-        return self.timestamp.strftime('%Y-%m-%d') if self.timestamp else None
+        return self.timestamp.strftime("%Y-%m-%d") if self.timestamp else None
 
     @cached_property
     def hm(self):
-        return self.timestamp.strftime('%H:%M') if self.timestamp else None
+        return self.timestamp.strftime("%H:%M") if self.timestamp else None
 
     @cached_property
     def ymd_hm(self):
-        return self.timestamp.strftime('%Y-%m-%d %H:%M') if self.timestamp \
-                else None
+        return self.timestamp.strftime("%Y-%m-%d %H:%M") if self.timestamp else None
 
     @memoized
     def meta(self, key=None, ignores=None, structural=True):
@@ -65,44 +63,43 @@ class Document(db.Model):
 
     @memoized
     def keys(self, ignores=None, structural=True):
-        return set([item.key for item in
-            self.meta(ignores=ignores, structural=structural)])
+        return set(
+            [item.key for item in self.meta(ignores=ignores, structural=structural)]
+        )
 
     @classmethod
     def count(cls):
-        return Document.query \
-                .filter(Document.active == True) \
-                .count()
+        return Document.query.filter(Document.active == True).count()
 
     @classmethod
     def get(cls, slug, version=None):
         if version:
-            return Document.query \
-                    .filter(Document.id == version) \
-                    .filter(Document.slug == slug) \
-                    .one_or_none()
-
-        item = Document.query \
-                .filter(Document.active == True) \
-                .filter(Document.slug == slug) \
+            return (
+                Document.query.filter(Document.id == version)
+                .filter(Document.slug == slug)
                 .one_or_none()
+            )
+
+        item = (
+            Document.query.filter(Document.active == True)
+            .filter(Document.slug == slug)
+            .one_or_none()
+        )
 
         if not item:
-            item = Document(slug=slug, body=DEFAULT_BODY % {
-                'slug': slug.replace('_', ' ')})
+            item = Document(
+                slug=slug, body=DEFAULT_BODY % {"slug": slug.replace("_", " ")}
+            )
 
         return item
 
     @classmethod
     def changes(cls):
-        return Document.query \
-                .order_by(db.desc(Document.timestamp))
+        return Document.query.order_by(db.desc(Document.timestamp))
 
     @classmethod
     def titles(cls):
-        return Document.query \
-                .filter(Document.active == True) \
-                .order_by(Document.title)
+        return Document.query.filter(Document.active == True).order_by(Document.title)
 
     @classmethod
     def search(cls, query=None, filters=None):
@@ -117,15 +114,13 @@ class Document(db.Model):
                 else:
                     slugs = slugs.intersection(filter)
 
-        items = Document.query \
-                .filter(Document.active == True) \
-                .order_by(Document.slug)
+        items = Document.query.filter(Document.active == True).order_by(Document.slug)
 
         if slugs is not None:
             items = items.filter(Document.slug.in_(slugs))
 
         if query:
-            items = items.filter(Document.body.like('%' + query + '%'))
+            items = items.filter(Document.body.like("%" + query + "%"))
 
         return items.all()
 
@@ -140,18 +135,19 @@ class Document(db.Model):
         slugs = [page.slug for page in pages]
 
         count = db.func.count
-        items = db.session.query(Metadata.key, Metadata.value, count()) \
-                .filter(Metadata.slug.in_(slugs)) \
-                .group_by(Metadata.key, Metadata.value) \
-                .order_by(Metadata.key, Metadata.value)
+        items = (
+            db.session.query(Metadata.key, Metadata.value, count())
+            .filter(Metadata.slug.in_(slugs))
+            .group_by(Metadata.key, Metadata.value)
+            .order_by(Metadata.key, Metadata.value)
+        )
 
         facets = {}
         for item in items:
             if item[0] in ignores:
                 continue
 
-            facets.setdefault(item[0], []) \
-                    .append((item[1], item[2]))
+            facets.setdefault(item[0], []).append((item[1], item[2]))
 
         return facets
 
@@ -172,12 +168,12 @@ class Document(db.Model):
         return self
 
     def history(self):
-        return Document.query \
-                .filter(Document.slug == self.slug) \
-                .order_by(db.desc(Document.timestamp))
+        return Document.query.filter(Document.slug == self.slug).order_by(
+            db.desc(Document.timestamp)
+        )
 
 
-db.Index('idx_document_slug', Document.slug)
-db.Index('idx_document_active', Document.active)
-db.Index('idx_document_slug_active', Document.slug, Document.active)
-db.Index('idx_document_active_user_id', Document.active, Document.user_id)
+db.Index("idx_document_slug", Document.slug)
+db.Index("idx_document_active", Document.active)
+db.Index("idx_document_slug_active", Document.slug, Document.active)
+db.Index("idx_document_active_user_id", Document.active, Document.user_id)

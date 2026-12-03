@@ -19,16 +19,17 @@
 
 import datetime
 import hashlib
+
 import six
 
 from diamond.db import db
 from diamond.utils import secret
 
-DEFAULT_DURATION = 60 * 60 * 24 # 1 day
+DEFAULT_DURATION = 60 * 60 * 24  # 1 day
 
 
 class Token(db.Model):
-    __tablename__ = 'tokens'
+    __tablename__ = "tokens"
 
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, nullable=False)
@@ -36,15 +37,15 @@ class Token(db.Model):
     payload = db.Column(db.String, nullable=False)
     nonce = db.Column(db.String, nullable=False)
     expiry = db.Column(db.DateTime, nullable=False)
-    timestamp = db.Column(db.DateTime, nullable=False,
-            default=datetime.datetime.utcnow)
+    timestamp = db.Column(db.DateTime, nullable=False, default=datetime.datetime.utcnow)
 
     @classmethod
     def get(cls, user, digest):
-        return Token.query \
-            .filter(Token.user_id == user.id) \
-            .filter(Token.digest == digest) \
+        return (
+            Token.query.filter(Token.user_id == user.id)
+            .filter(Token.digest == digest)
             .one_or_none()
+        )
 
     @classmethod
     def make(cls, user, payload, duration=DEFAULT_DURATION):
@@ -53,8 +54,13 @@ class Token(db.Model):
         timestamp = datetime.datetime.utcnow()
         expiry = timestamp + duration
 
-        token = Token(user_id=user.id, payload=payload, expiry=expiry,
-                nonce=nonce, timestamp=timestamp)
+        token = Token(
+            user_id=user.id,
+            payload=payload,
+            expiry=expiry,
+            nonce=nonce,
+            timestamp=timestamp,
+        )
 
         token.digest = token.make_digest(payload)
 
@@ -64,10 +70,9 @@ class Token(db.Model):
         message = self.nonce + str(self.timestamp) + payload
 
         if isinstance(message, six.text_type):
-            message = message.encode('utf-8')
+            message = message.encode("utf-8")
 
-        return hashlib.sha256(message) \
-            .hexdigest()
+        return hashlib.sha256(message).hexdigest()
 
     def valid(self, payload):
         expired = datetime.datetime.utcnow() > self.expiry
@@ -81,4 +86,4 @@ class Token(db.Model):
         return self
 
 
-db.Index('idx_token_digest_user_id', Token.digest, Token.user_id, unique=True)
+db.Index("idx_token_digest_user_id", Token.digest, Token.user_id, unique=True)

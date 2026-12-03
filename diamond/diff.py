@@ -23,11 +23,11 @@ from markupsafe import Markup, escape
 
 
 def markup_new(text):
-    return Markup('<span class="line-new">') + escape(text) + Markup('</span>')
+    return Markup('<span class="line-new">') + escape(text) + Markup("</span>")
 
 
 def markup_old(text):
-    return Markup('<span class="line-old">') + escape(text) + Markup('</span>')
+    return Markup('<span class="line-old">') + escape(text) + Markup("</span>")
 
 
 def markup_common(text):
@@ -35,11 +35,13 @@ def markup_common(text):
 
 
 def markup_inline(text, markup):
-    return markup(text) \
-            .replace('\x00+', Markup('<span class="chunk-added">')) \
-            .replace('\x00-', Markup('<span class="chunk-deleted">')) \
-            .replace('\x00^', Markup('<span class="chunk-changed">')) \
-            .replace('\x01', Markup('</span>'))
+    return (
+        markup(text)
+        .replace("\x00+", Markup('<span class="chunk-added">'))
+        .replace("\x00-", Markup('<span class="chunk-deleted">'))
+        .replace("\x00^", Markup('<span class="chunk-changed">'))
+        .replace("\x01", Markup("</span>"))
+    )
 
 
 def unified_diff(a, b, name_a=None, name_b=None):
@@ -47,7 +49,7 @@ def unified_diff(a, b, name_a=None, name_b=None):
         yield markup_old(name_a)
         yield markup_new(name_b)
 
-        yield ''
+        yield ""
 
     for old, new, changed in difflib._mdiff(a, b):
         if changed:

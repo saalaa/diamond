@@ -25,33 +25,33 @@ from diamond.models import Document, Metadata
 
 @pytest.fixture
 def database(client):
-    Document(slug='a', title='A', body='111').save()
+    Document(slug="a", title="A", body="111").save()
 
     db.session.commit()
 
-    Document.deactivate('a')
+    Document.deactivate("a")
 
     db.session.commit()
 
-    Document(slug='a', title='A', body='222').save()
-    Document(slug='b', title='B', body='111').save()
-    Document(slug='c', title='C', body='111').save()
+    Document(slug="a", title="A", body="222").save()
+    Document(slug="b", title="B", body="111").save()
+    Document(slug="c", title="C", body="111").save()
 
-    Metadata(slug='a', key='x', value='1').save()
-    Metadata(slug='a', key='y', value='2').save()
-    Metadata(slug='b', key='x', value='1').save()
-    Metadata(slug='b', key='x', value='2').save()
+    Metadata(slug="a", key="x", value="1").save()
+    Metadata(slug="a", key="y", value="2").save()
+    Metadata(slug="b", key="x", value="1").save()
+    Metadata(slug="b", key="x", value="2").save()
 
     db.session.commit()
 
 
 def test_initial(client, database):
-    assert Document(slug='awerty').initial == 'a'
-    assert Document(title='QWERTY').initial == 'q'
-    assert Document(slug='awerty', title='QWERTY').initial == 'q'
+    assert Document(slug="awerty").initial == "a"
+    assert Document(title="QWERTY").initial == "q"
+    assert Document(slug="awerty", title="QWERTY").initial == "q"
 
-    assert Document.get('a').initial == 'a'
-    assert Document.get('b').initial == 'b'
+    assert Document.get("a").initial == "a"
+    assert Document.get("b").initial == "b"
 
 
 def test_timestamp(client, database):
@@ -59,16 +59,16 @@ def test_timestamp(client, database):
     assert Document().hm is None
     assert Document().ymd_hm is None
 
-    assert Document.get('a').ymd is not None
-    assert Document.get('a').hm is not None
-    assert Document.get('a').ymd_hm is not None
+    assert Document.get("a").ymd is not None
+    assert Document.get("a").hm is not None
+    assert Document.get("a").ymd_hm is not None
 
 
 def test_meta(client, database):
-    assert Document.get('a').meta() != []
-    assert Document.get('b').meta() != []
-    assert Document.get('c').meta() == []
-    assert Document.get('d').meta() == []
+    assert Document.get("a").meta() != []
+    assert Document.get("b").meta() != []
+    assert Document.get("c").meta() == []
+    assert Document.get("d").meta() == []
 
 
 def test_count(client, database):
@@ -76,19 +76,19 @@ def test_count(client, database):
 
 
 def test_get(client, database):
-    assert Document.get('a').id is not None
-    assert Document.get('b').id is not None
-    assert Document.get('c').id is not None
-    assert Document.get('d').id is None
+    assert Document.get("a").id is not None
+    assert Document.get("b").id is not None
+    assert Document.get("c").id is not None
+    assert Document.get("d").id is None
 
-    assert '222' in Document.get('a').body
-    assert '111' in Document.get('b').body
-    assert '111' in Document.get('c').body
-    assert 'Describe' in Document.get('d').body
+    assert "222" in Document.get("a").body
+    assert "111" in Document.get("b").body
+    assert "111" in Document.get("c").body
+    assert "Describe" in Document.get("d").body
 
-    doc = Document.get('a', '1')
+    doc = Document.get("a", "1")
 
-    assert '111' in doc.body
+    assert "111" in doc.body
     assert not doc.active
 
 
@@ -105,72 +105,66 @@ def test_changes(client, database):
 
 
 def test_history(client, database):
-    history = Document.get('a') \
-            .history() \
-            .all()
+    history = Document.get("a").history().all()
 
     assert len(history) == 2
 
-    history = Document.get('b') \
-            .history() \
-            .all()
+    history = Document.get("b").history().all()
 
     assert len(history) == 1
 
-    history = Document.get('c') \
-            .history() \
-            .all()
+    history = Document.get("c").history().all()
 
     assert len(history) == 1
 
 
 def test_search(client, database):
-    docs = Document.search('')
+    docs = Document.search("")
 
     assert len(docs) == 3
 
-    docs = Document.search('111')
+    docs = Document.search("111")
 
     assert len(docs) == 2
 
-    docs = Document.search('222')
+    docs = Document.search("222")
 
     assert len(docs) == 1
 
-    docs = Document.search('333')
+    docs = Document.search("333")
 
     assert len(docs) == 0
 
-    docs = Document.search('', filters=[('x', '1')])
+    docs = Document.search("", filters=[("x", "1")])
 
     assert len(docs) == 2
 
-    docs = Document.search('', filters=[('x', '1'), ('x', '2')])
+    docs = Document.search("", filters=[("x", "1"), ("x", "2")])
 
     assert len(docs) == 1
 
-    docs = Document.search('', filters=[('x', '1'), ('y', '2')])
+    docs = Document.search("", filters=[("x", "1"), ("y", "2")])
 
     assert len(docs) == 1
 
-    docs = Document.search('111', filters=[('x', '1')])
+    docs = Document.search("111", filters=[("x", "1")])
 
     assert len(docs) == 1
 
 
 def test_facets(client, database):
-    docs = Document.search('')
+    docs = Document.search("")
     facets = Document.facets(docs)
 
-    assert 'x' in facets
-    assert 'y' in facets
+    assert "x" in facets
+    assert "y" in facets
 
-    docs = Document.search('', filters=[('x', '3')])
-    facets = Document.facets(docs, ignores=['x'])
+    docs = Document.search("", filters=[("x", "3")])
+    facets = Document.facets(docs, ignores=["x"])
 
     assert not facets
 
-    docs = Document.search('', filters=[('x', '1')])
-    facets = Document.facets(docs, ignores=['x'])
+    docs = Document.search("", filters=[("x", "1")])
+    facets = Document.facets(docs, ignores=["x"])
 
-    assert 'y' in facets
+    assert "y" in facets

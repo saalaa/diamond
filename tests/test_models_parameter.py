@@ -31,12 +31,12 @@ def test_all(client):
 
     assert len(Parameter.get_all()) == 0
 
-    assert Parameter.get('xxx') == ''
-    assert Parameter.get('xxx', 42) == 42
+    assert Parameter.get("xxx") == ""
+    assert Parameter.get("xxx", 42) == 42
 
     assert len(Parameter.get_all()) == 0
 
-    Parameter.set('xxx', 666)
+    Parameter.set("xxx", 666)
 
     db.session.commit()
 
@@ -45,18 +45,18 @@ def test_all(client):
     assert Parameter.cache is not None
     assert Parameter.timestamp is not None
 
-    assert Parameter.get('xxx') != ''
-    assert Parameter.get('xxx', 42) == '666'
+    assert Parameter.get("xxx") != ""
+    assert Parameter.get("xxx", 42) == "666"
 
-    assert Parameter.get('xxx', 42, int) == 666
+    assert Parameter.get("xxx", 42, int) == 666
 
     assert Parameter.cache is not None
     assert Parameter.timestamp is not None
 
-    Parameter.set('xxx', 42)
+    Parameter.set("xxx", 42)
 
     db.session.commit()
 
     assert len(Parameter.get_all()) == 1
 
-    assert param('xxx', 666, cast=int) == 42
+    assert param("xxx", 666, cast=int) == 42

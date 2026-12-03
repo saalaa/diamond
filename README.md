@@ -22,9 +22,18 @@ Run the wiki engine:
 
     $ uv run flask -A diamond.app run
 
+### Formatting
+
+Black and isort are installed with the development dependencies. Run isort
+first to sort and group imports, then run Black to format the Python code.
+isort uses Black's import layout so the tools agree on line wrapping.
+
+    $ uv run --locked isort diamond migrations tests conftest.py
+    $ uv run --locked black diamond migrations tests conftest.py
+
 ### Testing
 
-    $ uv run pytest
+    $ uv run --locked pytest
 
 
 ## Configuration

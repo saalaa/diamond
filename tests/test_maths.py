@@ -17,11 +17,11 @@
 # You should have received a copy of the GNU General Public License along with
 # Diamond wiki. If not, see <http://www.gnu.org/licenses/>.
 
-from diamond.maths import pick, sub, hash, generate
+from diamond.maths import generate, hash, pick, sub
 
 
 def test_pick():
-    op = (None, )
+    op = (None,)
     while op[0] is not sub:
         a, op, b = pick()
 
@@ -29,8 +29,10 @@ def test_pick():
 
 
 def test_hash():
-    assert hash(42) == '73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17' \
-            'dc651b3a8049'
+    assert (
+        hash(42) == "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17"
+        "dc651b3a8049"
+    )
 
 
 def test_generate():
@@ -38,6 +40,7 @@ def test_generate():
 
     assert type(result) is int
 
-    assert 'by' not in question and '*' not in question
-    assert 'plus' in question or '+' in question \
-            or 'minus' in question or '-' in question
+    assert "by" not in question and "*" not in question
+    assert (
+        "plus" in question or "+" in question or "minus" in question or "-" in question
+    )

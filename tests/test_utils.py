@@ -20,31 +20,31 @@
 import pytest
 
 from diamond.app import app
-from diamond.utils import env, secret, get_int_arg
+from diamond.utils import env, get_int_arg, secret
 
 
 def test_env():
-    assert env('PATH')
+    assert env("PATH")
 
     with pytest.raises(ValueError):
-        env('PATH', cast=int)
+        env("PATH", cast=int)
 
 
 def test_secret():
-    assert secret(1, domain='a') == 'a'
+    assert secret(1, domain="a") == "a"
 
 
 def test_get_int_arg():
-    with app.test_request_context('/?xxx=42&yyy=yes'):
-        assert get_int_arg('xxx') == 42
-        assert get_int_arg('xxx', 100) == 42
+    with app.test_request_context("/?xxx=42&yyy=yes"):
+        assert get_int_arg("xxx") == 42
+        assert get_int_arg("xxx", 100) == 42
 
-        value = get_int_arg('xxx')
+        value = get_int_arg("xxx")
 
         assert type(value) is int
 
-        assert get_int_arg('yyy') is None
-        assert get_int_arg('yyy', 42) == 42
+        assert get_int_arg("yyy") is None
+        assert get_int_arg("yyy", 42) == 42
 
-        assert get_int_arg('zzz') is None
-        assert get_int_arg('zzz', 100) == 100
+        assert get_int_arg("zzz") is None
+        assert get_int_arg("zzz", 100) == 100

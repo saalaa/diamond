@@ -27,11 +27,11 @@ class TitleTreeProcessor(Treeprocessor):
 
     def run(self, root):
         for child in root:
-            if child.tag == 'h1':
-                self.md.Title = (child.text or '').strip()
+            if child.tag == "h1":
+                self.md.Title = (child.text or "").strip()
                 break
 
 
 class TitleExtension(Extension):
     def extendMarkdown(self, md):
-        md.treeprocessors.register(TitleTreeProcessor(md), 'title', 100)
+        md.treeprocessors.register(TitleTreeProcessor(md), "title", 100)

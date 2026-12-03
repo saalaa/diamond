@@ -18,17 +18,17 @@
 # Diamond wiki. If not, see <http://www.gnu.org/licenses/>.
 
 import pytest
-
 from markdown import Markdown
-from diamond.db import db
+
 from diamond.cli import load_fixtures
+from diamond.db import db
 from diamond.formatter import convert, parse
 from diamond.formatter.link import LinkExtension
 from diamond.formatter.list import ListExtension
 from diamond.formatter.redirect import RedirectExtension
 from diamond.formatter.title import TitleExtension
 
-FIXTURE = '''
+FIXTURE = """
 ---
 aaa: 1
 bbb: 2
@@ -49,7 +49,7 @@ merocerite]] teledendrion dandruffy [[Pygopus falsidical!]] autopelagic
 suspiratious [[Counterorganization[peripherical]] pout lateroversion [[cursed
 
 San]]
-'''.strip()
+""".strip()
 
 
 @pytest.fixture
@@ -58,111 +58,111 @@ def database(client):
 
 
 def test_title_convert(client, database):
-    assert convert('') == ''
+    assert convert("") == ""
 
     html = convert(FIXTURE)
 
     assert html
 
-    assert 'aaa' not in html
-    assert 'bbb' not in html
+    assert "aaa" not in html
+    assert "bbb" not in html
 
-    assert 'xxx' in html
+    assert "xxx" in html
 
-    assert '@redirect' in html
-    assert '@list' not in html
+    assert "@redirect" in html
+    assert "@list" not in html
 
-    assert '<h1' in html
-    assert '<li' in html
+    assert "<h1" in html
+    assert "<li" in html
 
     # 1 link and 3x2 @list
-    assert html.count('href=') == 7
+    assert html.count("href=") == 7
 
 
 def test_title_parse():
-    data = parse('')
+    data = parse("")
 
-    assert 'title' in data
-    assert 'meta' in data
-    assert 'redirect' in data
+    assert "title" in data
+    assert "meta" in data
+    assert "redirect" in data
 
     data = parse(FIXTURE)
 
-    assert data['title'] == 'xxx'
-    assert data['redirect'] == {'page': 'yyy'}
-    assert data['meta']['aaa'] == ['1']
-    assert data['meta']['bbb'] == ['2']
+    assert data["title"] == "xxx"
+    assert data["redirect"] == {"page": "yyy"}
+    assert data["meta"]["aaa"] == ["1"]
+    assert data["meta"]["bbb"] == ["2"]
 
 
 def test_title_link():
     extension = LinkExtension()
     markdown = Markdown(extensions=[extension])
 
-    assert markdown.convert('') == ''
+    assert markdown.convert("") == ""
 
     html = markdown.convert(FIXTURE)
 
-    assert 'oblivionize Anastasian' in html
-    assert 'oblivionize-anastasian' not in html
+    assert "oblivionize Anastasian" in html
+    assert "oblivionize-anastasian" not in html
 
-    assert 'Cntrophore' in html
-    assert 'merocerite' in html
-    assert 'cntrophore-merocerite' not in html
+    assert "Cntrophore" in html
+    assert "merocerite" in html
+    assert "cntrophore-merocerite" not in html
 
-    assert 'Pygopus falsidical!' in html
-    assert 'pygopus-falsidical' in html
+    assert "Pygopus falsidical!" in html
+    assert "pygopus-falsidical" in html
 
-    assert 'Counterorganization[peripherical' in html
-    assert 'counterorganization-peripherical' not in html
+    assert "Counterorganization[peripherical" in html
+    assert "counterorganization-peripherical" not in html
 
-    assert 'cursed' in html
-    assert 'San' in html
+    assert "cursed" in html
+    assert "San" in html
 
-    assert 'cursed San' not in html
-    assert 'cursed-san' not in html
+    assert "cursed San" not in html
+    assert "cursed-san" not in html
 
 
 def test_title_list(client, database):
     extension = ListExtension()
     markdown = Markdown(extensions=[extension])
 
-    assert markdown.convert('') == ''
+    assert markdown.convert("") == ""
 
     html = markdown.convert(FIXTURE)
 
-    assert '@list' not in html
-    assert '<li' in html
+    assert "@list" not in html
+    assert "<li" in html
 
 
 def test_title_redirect():
     extension = RedirectExtension()
     markdown = Markdown(extensions=[extension])
 
-    assert markdown.convert('') == ''
+    assert markdown.convert("") == ""
 
-    assert not hasattr(markdown, 'Redirect')
-    assert getattr(markdown, 'Redirect', {}) == {}
+    assert not hasattr(markdown, "Redirect")
+    assert getattr(markdown, "Redirect", {}) == {}
 
     html = markdown.convert(FIXTURE)
 
-    assert 'redirect' in html
+    assert "redirect" in html
 
-    assert hasattr(markdown, 'Redirect')
-    assert getattr(markdown, 'Redirect', {}) == {'page': 'yyy'}
+    assert hasattr(markdown, "Redirect")
+    assert getattr(markdown, "Redirect", {}) == {"page": "yyy"}
 
 
 def test_title_ext():
     extension = TitleExtension()
     markdown = Markdown(extensions=[extension])
 
-    assert markdown.convert('') == ''
+    assert markdown.convert("") == ""
 
-    assert not hasattr(markdown, 'Title')
-    assert getattr(markdown, 'Title', 'zzz') == 'zzz'
+    assert not hasattr(markdown, "Title")
+    assert getattr(markdown, "Title", "zzz") == "zzz"
 
     html = markdown.convert(FIXTURE)
 
-    assert 'xxx' in html
+    assert "xxx" in html
 
-    assert hasattr(markdown, 'Title')
-    assert getattr(markdown, 'Title', 'zzz') == 'xxx'
+    assert hasattr(markdown, "Title")
+    assert getattr(markdown, "Title", "zzz") == "xxx"

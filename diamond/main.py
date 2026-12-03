@@ -19,15 +19,16 @@
 
 import os
 import sys
+
 import flask.cli
 
 
 def main():
-    if 'FLASK_APP' not in os.environ:
-        os.environ['FLASK_APP'] = 'diamond.app'
+    if "FLASK_APP" not in os.environ:
+        os.environ["FLASK_APP"] = "diamond.app"
 
     if len(sys.argv) > 1:
-        if sys.argv[1].endswith('.cfg'):
-            os.environ['FLASK_CONFIG'] = sys.argv.pop(1)
+        if sys.argv[1].endswith(".cfg"):
+            os.environ["FLASK_CONFIG"] = sys.argv.pop(1)
 
     return flask.cli.main()

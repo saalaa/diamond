@@ -19,9 +19,9 @@
 
 # The import statements below allow exporting symbols, hence the NOQA markers.
 
-from diamond.models.parameter import Parameter, param   # NOQA
-from diamond.models.document import Document            # NOQA
-from diamond.models.metadata import Metadata            # NOQA
-from diamond.models.user import User                    # NOQA
-from diamond.models.token import Token                  # NOQA
-from diamond.models.notification import Notification    # NOQA
+from diamond.models.document import Document  # NOQA
+from diamond.models.metadata import Metadata  # NOQA
+from diamond.models.notification import Notification  # NOQA
+from diamond.models.parameter import Parameter, param  # NOQA
+from diamond.models.token import Token  # NOQA
+from diamond.models.user import User  # NOQA
