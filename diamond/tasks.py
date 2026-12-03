@@ -36,7 +36,7 @@ celery = Celery('tasks', broker=app.config['REDIS_URL'])
 
 
 def with_celery():
-    return 'mock' not in app.config['REDIS_URL']
+    return 'sqlite://' not in app.config['REDIS_URL']
 
 
 def send_email(context, subject, body, params):
