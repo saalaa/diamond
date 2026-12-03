@@ -30,4 +30,4 @@ def client():
 
 
 def test_handler(client):
-    assert six.b('error') in client.get('/errors').data
+    assert six.b("error") in client.get("/errors").data

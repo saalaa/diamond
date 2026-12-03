@@ -21,10 +21,10 @@ from diamond.filters import pluralize
 
 
 def test_pluralize():
-    assert pluralize(0, '%d a', '%d b') == '0 a'
-    assert pluralize(1, '%d a', '%d b') == '1 a'
-    assert pluralize(2, '%d a', '%d b') == '2 b'
+    assert pluralize(0, "%d a", "%d b") == "0 a"
+    assert pluralize(1, "%d a", "%d b") == "1 a"
+    assert pluralize(2, "%d a", "%d b") == "2 b"
 
-    assert pluralize(0.1, '%.2f a', '%.2f b') == '0.10 a'
-    assert pluralize(1.0, '%.2f a', '%.2f b') == '1.00 a'
-    assert pluralize(2.3, '%.2f a', '%.2f b') == '2.30 b'
+    assert pluralize(0.1, "%.2f a", "%.2f b") == "0.10 a"
+    assert pluralize(1.0, "%.2f a", "%.2f b") == "1.00 a"
+    assert pluralize(2.3, "%.2f a", "%.2f b") == "2.30 b"

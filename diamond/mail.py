@@ -25,4 +25,4 @@ mail = Mail(app)
 
 
 def with_mail():
-    return app.config['MAIL_SERVER']
+    return app.config["MAIL_SERVER"]

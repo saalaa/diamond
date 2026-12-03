@@ -17,7 +17,7 @@
 # You should have received a copy of the GNU General Public License along with
 # Diamond wiki. If not, see <http://www.gnu.org/licenses/>.
 
-EMAIL_WELCOME = '''
+EMAIL_WELCOME = """
 Greetings,
 
 We would like to welcome you to %(service)s.
@@ -29,9 +29,9 @@ Here's a link to confirm your email address:
 Best regards.
 
 --
-%(service)s'''
+%(service)s"""
 
-EMAIL_CONFIRMATION = '''
+EMAIL_CONFIRMATION = """
 Greetings,
 
 Here's a link to confirm your email address:
@@ -41,9 +41,9 @@ Here's a link to confirm your email address:
 Best regards.
 
 --
-%(service)s'''
+%(service)s"""
 
-EMAIL_MODIFIED = '''
+EMAIL_MODIFIED = """
 Greetings,
 
 A page you've subscribed to has been modified:
@@ -53,4 +53,4 @@ A page you've subscribed to has been modified:
 Best regards.
 
 --
-%(service)s'''
+%(service)s"""

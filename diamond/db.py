@@ -19,18 +19,18 @@
 
 import os
 
-from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
+from flask_sqlalchemy import SQLAlchemy
+
 from diamond.app import app
 
-
 # Database path fix
-if 'SQLALCHEMY_DATABASE_URI' in app.config:
-    if '~' in app.config['SQLALCHEMY_DATABASE_URI']:
-        home = os.path.expanduser('~')
-        uri = app.config['SQLALCHEMY_DATABASE_URI']
+if "SQLALCHEMY_DATABASE_URI" in app.config:
+    if "~" in app.config["SQLALCHEMY_DATABASE_URI"]:
+        home = os.path.expanduser("~")
+        uri = app.config["SQLALCHEMY_DATABASE_URI"]
 
-        app.config['SQLALCHEMY_DATABASE_URI'] = uri.replace('~', home, 1)
+        app.config["SQLALCHEMY_DATABASE_URI"] = uri.replace("~", home, 1)
 
 db = SQLAlchemy(app)
 migrate = Migrate(app, db)

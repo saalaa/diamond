@@ -18,10 +18,11 @@
 # Diamond wiki. If not, see <http://www.gnu.org/licenses/>.
 
 from flask import request
-from diamond.redis import redis
-from diamond.formatter import convert
 
-DEFAULT_DELAY = 3600 # 1 hour
+from diamond.formatter import convert
+from diamond.redis import redis
+
+DEFAULT_DELAY = 3600  # 1 hour
 
 
 def cached_body(page, prefix, duration=DEFAULT_DELAY):
@@ -35,7 +36,7 @@ def cached_body(page, prefix, duration=DEFAULT_DELAY):
         value = convert(page.body)
         redis.set(key, value, duration)
     else:
-        value = value.decode('utf-8')
+        value = value.decode("utf-8")
 
     return value
 
@@ -43,11 +44,11 @@ def cached_body(page, prefix, duration=DEFAULT_DELAY):
 def invalidator(prefix):
     def wrap(f):
         def invalidator_view(*args, **kwargs):
-            slug = request.view_args.get('slug', '')
+            slug = request.view_args.get("slug", "")
 
             response = f(*args, **kwargs)
 
-            if request.method == 'POST':
+            if request.method == "POST":
                 redis.delete(prefix + slug)
 
             return response

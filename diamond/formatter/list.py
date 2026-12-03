@@ -21,22 +21,23 @@ import json
 
 from markdown import Extension
 from markdown.blockprocessors import BlockProcessor
+
 from diamond.models import Document
 
 
 class ListProcessor(BlockProcessor):
     def test(self, parent, block):
-        return block.startswith('@list')
+        return block.startswith("@list")
 
     def run(self, parent, blocks):
         block = blocks.pop(0)
 
-        (directive, rest) = block.split(' ', 1)
+        directive, rest = block.split(" ", 1)
 
         config = json.loads(rest)
 
-        raw = config.get('raw', False)
-        filters = config.get('filters')
+        raw = config.get("raw", False)
+        filters = config.get("filters")
 
         if filters:
             filters = filters.items()
@@ -45,17 +46,16 @@ class ListProcessor(BlockProcessor):
 
         if items:
             if raw:
-                items = ['- [[' + item.slug + ']]' for item in items]
+                items = ["- [[" + item.slug + "]]" for item in items]
             else:
-                items = ['- [' + item.title + '](' + item.slug + ')'
-                            for item in items]
+                items = ["- [" + item.title + "](" + item.slug + ")" for item in items]
         else:
-            items = ['- *No results found*']
+            items = ["- *No results found*"]
 
-        blocks.insert(0, '\n'.join(items))
+        blocks.insert(0, "\n".join(items))
 
 
 class ListExtension(Extension):
     def extendMarkdown(self, md):
         md.registerExtension(self)
-        md.parser.blockprocessors.register(ListProcessor(md.parser), 'list', 100)
+        md.parser.blockprocessors.register(ListProcessor(md.parser), "list", 100)

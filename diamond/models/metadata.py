@@ -21,23 +21,20 @@ from diamond.db import db
 
 
 class Metadata(db.Model):
-    __tablename__ = 'metadata'
+    __tablename__ = "metadata"
 
     id = db.Column(db.Integer, primary_key=True)
     slug = db.Column(db.String, nullable=False)
     key = db.Column(db.String, nullable=False)
     value = db.Column(db.String, nullable=False)
 
-    structural_keys = ('previous', 'next', 'type')
+    structural_keys = ("previous", "next", "type")
 
     @classmethod
     def get(cls, slug, key=None, ignores=None, structural=True):
-        items = Metadata.query \
-                .filter(Metadata.slug == slug) \
-
+        items = Metadata.query.filter(Metadata.slug == slug)
         if key:
-            items = items.filter(Metadata.key == key) \
-                    .all()
+            items = items.filter(Metadata.key == key).all()
 
             return [item.value for item in items]
 
@@ -47,15 +44,16 @@ class Metadata(db.Model):
         if not structural:
             items = items.filter(Metadata.key.notin_(Metadata.structural_keys))
 
-        return items.order_by(Metadata.key, Metadata.value) \
-                .all()
+        return items.order_by(Metadata.key, Metadata.value).all()
 
     @classmethod
     def search(cls, key, value):
-        items = db.session.query(Metadata.slug) \
-                .filter(Metadata.key == key) \
-                .filter(Metadata.value == value) \
-                .order_by(Metadata.key, Metadata.value)
+        items = (
+            db.session.query(Metadata.slug)
+            .filter(Metadata.key == key)
+            .filter(Metadata.value == value)
+            .order_by(Metadata.key, Metadata.value)
+        )
 
         return set([item[0] for item in items])
 
@@ -70,7 +68,12 @@ class Metadata(db.Model):
         return self
 
 
-db.Index('idx_metadata_slug', Metadata.slug)
-db.Index('idx_metadata_key_value', Metadata.key, Metadata.value)
-db.Index('idx_metadata_slug_key_value', Metadata.slug, Metadata.key,
-        Metadata.value, unique=True)
+db.Index("idx_metadata_slug", Metadata.slug)
+db.Index("idx_metadata_key_value", Metadata.key, Metadata.value)
+db.Index(
+    "idx_metadata_slug_key_value",
+    Metadata.slug,
+    Metadata.key,
+    Metadata.value,
+    unique=True,
+)

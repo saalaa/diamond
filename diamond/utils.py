@@ -17,20 +17,19 @@
 # You should have received a copy of the GNU General Public License along with
 # Diamond wiki. If not, see <http://www.gnu.org/licenses/>.
 
+import functools
 import os
 import random
 import string
-import functools
 
 from flask import request
 from flask_babel import get_locale
+from werkzeug.utils import cached_property  # NOQA
 
 # The import statement below allows exporting symbols, hence the NOQA marker.
 
-from werkzeug.utils import cached_property # NOQA
 
-DEFAULT_DOMAIN = string.digits + string.ascii_uppercase + \
-        string.ascii_lowercase
+DEFAULT_DOMAIN = string.digits + string.ascii_uppercase + string.ascii_lowercase
 
 
 def memoized(obj):
@@ -58,7 +57,7 @@ def env(variable, default=None, cast=None):
 
 
 def secret(size=42, domain=DEFAULT_DOMAIN):
-    return ''.join(random.sample(domain, size))
+    return "".join(random.sample(domain, size))
 
 
 def get_int_arg(name, default=None):
@@ -77,11 +76,8 @@ def make_context(request, user):
     locale = get_locale()
 
     return {
-        'scheme': request.scheme,
-        'host': request.host,
-        'locale': str(locale),
-        'user': {
-            'id': user.id,
-            'email': user.email
-        }
+        "scheme": request.scheme,
+        "host": request.host,
+        "locale": str(locale),
+        "user": {"id": user.id, "email": user.email},
     }

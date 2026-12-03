@@ -19,18 +19,16 @@
 
 from flask import g, request
 from flask_babel import Babel
+
 from diamond.app import app
 
 
 def get_locale():
-    locale = getattr(g, 'locale', None)
+    locale = getattr(g, "locale", None)
     if locale:
         return locale
 
-    return request.accept_languages.best_match([
-        'en',
-        'fr'
-    ])
+    return request.accept_languages.best_match(["en", "fr"])
 
 
 babel = Babel(app)

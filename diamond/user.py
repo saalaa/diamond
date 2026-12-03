@@ -17,14 +17,15 @@
 # You should have received a copy of the GNU General Public License along with
 # Diamond wiki. If not, see <http://www.gnu.org/licenses/>.
 
-from flask import render_template, flash, redirect, url_for, request
-from flask_login import login_required
+from flask import flash, redirect, render_template, request, url_for
 from flask_babel import gettext as _
-from diamond.db import db
+from flask_login import login_required
+
 from diamond.app import app
-from diamond.mail import with_mail
 from diamond.auth import current_user
-from diamond.models import User, Document, Token, Notification
+from diamond.db import db
+from diamond.mail import with_mail
+from diamond.models import Document, Notification, Token, User
 from diamond.utils import get_int_arg
 
 
@@ -33,22 +34,24 @@ def check_user_validation():
         return
 
     if not current_user.validated:
-        flash(_('You have not yet confirmed your email address. Send a '
-          '<a href="/user/send-confirmation">confirmation link</a>?'))
+        flash(
+            _(
+                "You have not yet confirmed your email address. Send a "
+                '<a href="/user/send-confirmation">confirmation link</a>?'
+            )
+        )
 
 
-@app.route('/user/dashboard')
+@app.route("/user/dashboard")
 @login_required
 def user_dashboard():
-    contributions = Document.query \
-            .filter(Document.user_id == current_user.id) \
-            .count()
+    contributions = Document.query.filter(Document.user_id == current_user.id).count()
 
     check_user_validation()
-    return render_template('user-dashboard.j2', contributions=contributions)
+    return render_template("user-dashboard.j2", contributions=contributions)
 
 
-@app.route('/user/account', methods=['GET', 'POST'])
+@app.route("/user/account", methods=["GET", "POST"])
 @login_required
 def user_account():
     def respond(message=None):
@@ -56,31 +59,32 @@ def user_account():
             flash(message)
 
         check_user_validation()
-        return render_template('user-account.j2')
+        return render_template("user-account.j2")
 
-    if request.method == 'GET':
+    if request.method == "GET":
         return respond()
 
-    if request.form.get('action') == 'change-name':
-        name = request.form.get('name')
+    if request.form.get("action") == "change-name":
+        name = request.form.get("name")
         current_user.name = name
         current_user.save()
 
         db.session.commit()
 
-    if request.form.get('action') == 'change-email':
-        email = request.form.get('email')
-        password = request.form.get('password')
+    if request.form.get("action") == "change-email":
+        email = request.form.get("email")
+        password = request.form.get("password")
 
         if User.exists(email=email):
-            return respond(_('This email address is already in use'))
+            return respond(_("This email address is already in use"))
 
         if User.exists(name=name):
-            return respond(_('This name is already in use'))
+            return respond(_("This name is already in use"))
 
         if not current_user.check_password(password):
-            return respond(_('The password you entered did not match your '
-                'current password'))
+            return respond(
+                _("The password you entered did not match your " "current password")
+            )
 
         current_user.email = email
         current_user.validated = False
@@ -91,15 +95,16 @@ def user_account():
 
         db.session.commit()
 
-        current_user.sendmail('confirmation', token=token.digest)
+        current_user.sendmail("confirmation", token=token.digest)
 
-    if request.form.get('action') == 'change-password':
-        current_password = request.form.get('current-password')
-        new_password = request.form.get('new-password')
+    if request.form.get("action") == "change-password":
+        current_password = request.form.get("current-password")
+        new_password = request.form.get("new-password")
 
         if not current_user.check_password(current_password):
-            return respond(_('The password you entered did not match your '
-                'current password'))
+            return respond(
+                _("The password you entered did not match your " "current password")
+            )
 
         current_user.set_password(new_password)
         current_user.save()
@@ -109,19 +114,20 @@ def user_account():
     return respond()
 
 
-@app.route('/user/notifications')
+@app.route("/user/notifications")
 @login_required
 def notifications():
-    page_arg = get_int_arg('page', 1)
+    page_arg = get_int_arg("page", 1)
 
-    notifications = Notification.get(user=current_user) \
-            .paginate(page=page_arg, per_page=25)
+    notifications = Notification.get(user=current_user).paginate(
+        page=page_arg, per_page=25
+    )
 
     check_user_validation()
-    return render_template('user-notifications.j2',
-            notifications=notifications)
+    return render_template("user-notifications.j2", notifications=notifications)
 
-@app.route('/user/notifications/enable')
+
+@app.route("/user/notifications/enable")
 @login_required
 def enable_notifications():
     current_user.notifications = True
@@ -129,10 +135,10 @@ def enable_notifications():
 
     db.session.commit()
 
-    return redirect(url_for('notifications'))
+    return redirect(url_for("notifications"))
 
 
-@app.route('/user/notifications/disable')
+@app.route("/user/notifications/disable")
 @login_required
 def disable_notifications():
     current_user.notifications = False
@@ -140,10 +146,10 @@ def disable_notifications():
 
     db.session.commit()
 
-    return redirect(url_for('notifications'))
+    return redirect(url_for("notifications"))
 
 
-@app.route('/user/notifications/enable/<int:id>')
+@app.route("/user/notifications/enable/<int:id>")
 @login_required
 def enable_notification(id):
     notification = Notification.get(id)
@@ -153,10 +159,10 @@ def enable_notification(id):
 
     db.session.commit()
 
-    return redirect(url_for('notifications'))
+    return redirect(url_for("notifications"))
 
 
-@app.route('/user/notifications/disable/<int:id>')
+@app.route("/user/notifications/disable/<int:id>")
 @login_required
 def disable_notification(id):
     notification = Notification.get(id)
@@ -166,10 +172,10 @@ def disable_notification(id):
 
     db.session.commit()
 
-    return redirect(url_for('notifications'))
+    return redirect(url_for("notifications"))
 
 
-@app.route('/user/send-confirmation')
+@app.route("/user/send-confirmation")
 @login_required
 def send_confirmation():
     token = Token.make(current_user, current_user.email)
@@ -177,6 +183,6 @@ def send_confirmation():
 
     db.session.commit()
 
-    current_user.sendmail('confirmation', token=token.digest)
+    current_user.sendmail("confirmation", token=token.digest)
 
-    return redirect(url_for('user_dashboard'))
+    return redirect(url_for("user_dashboard"))

@@ -19,6 +19,7 @@
 
 from flask_redis import FlaskRedis
 from mockredis import MockRedis
+
 from diamond.app import app
 
 
@@ -30,7 +31,7 @@ class MockRedisWrapper(MockRedis):
 
 redis = FlaskRedis()
 
-if app.config['REDIS_URL'] == 'redis://':
+if app.config["REDIS_URL"] == "redis://":
     redis = FlaskRedis.from_custom_provider(MockRedisWrapper)
 
 redis.init_app(app)

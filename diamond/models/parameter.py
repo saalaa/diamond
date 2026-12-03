@@ -17,23 +17,23 @@
 # You should have received a copy of the GNU General Public License along with
 # Diamond wiki. If not, see <http://www.gnu.org/licenses/>.
 
-import time
 import json
+import time
 
 from diamond.db import db
 
-CACHE_DELAY = 300 # 5 minutes
+CACHE_DELAY = 300  # 5 minutes
 
 
-def param(key, default='', cast=None):
-    if cast == 'json':
+def param(key, default="", cast=None):
+    if cast == "json":
         cast = json.loads
 
     return Parameter.get(key, default, cast)
 
 
 class Parameter(db.Model):
-    __tablename__ = 'parameters'
+    __tablename__ = "parameters"
 
     key = db.Column(db.String, primary_key=True)
     value = db.Column(db.String, nullable=False)
@@ -42,8 +42,7 @@ class Parameter(db.Model):
 
     @classmethod
     def get_all(cls):
-        items = Parameter.query \
-                .all()
+        items = Parameter.query.all()
 
         values = {}
         for item in items:
@@ -52,7 +51,7 @@ class Parameter(db.Model):
         return values
 
     @classmethod
-    def get(cls, key, default='', cast=None):
+    def get(cls, key, default="", cast=None):
         now = time.time()
 
         if not cls.cache or cls.timestamp + CACHE_DELAY > now:
@@ -72,14 +71,12 @@ class Parameter(db.Model):
 
     @classmethod
     def set(cls, key, value):
-        items = Parameter.query \
-                .filter(Parameter.key == key)
+        items = Parameter.query.filter(Parameter.key == key)
 
         for item in items:
             db.session.delete(item)
 
-        Parameter(key=key, value=value) \
-                .save()
+        Parameter(key=key, value=value).save()
 
     def save(self):
         db.session.add(self)
@@ -87,4 +84,4 @@ class Parameter(db.Model):
         return self
 
 
-db.Index('idx_parameter_key', Parameter.key, unique=True)
+db.Index("idx_parameter_key", Parameter.key, unique=True)

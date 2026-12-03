@@ -24,34 +24,34 @@ from diamond.models import Metadata
 
 
 def test_all(client):
-    Metadata(slug='AAA', key='a', value='1').save()
-    Metadata(slug='AAA', key='b', value='2').save()
-    Metadata(slug='BBB', key='a', value='1').save()
+    Metadata(slug="AAA", key="a", value="1").save()
+    Metadata(slug="AAA", key="b", value="2").save()
+    Metadata(slug="BBB", key="a", value="1").save()
 
     db.session.commit()
 
-    assert len(Metadata.get('AAA')) == 2
-    assert len(Metadata.get('BBB')) == 1
+    assert len(Metadata.get("AAA")) == 2
+    assert len(Metadata.get("BBB")) == 1
 
-    results = Metadata.search('a', '1')
+    results = Metadata.search("a", "1")
 
-    assert 'AAA' in results
-    assert 'BBB' in results
+    assert "AAA" in results
+    assert "BBB" in results
 
     assert len(results) == 2
 
-    results = Metadata.search('b', '2')
+    results = Metadata.search("b", "2")
 
-    assert 'AAA' in results
-    assert 'BBB' not in results
+    assert "AAA" in results
+    assert "BBB" not in results
 
     assert len(results) == 1
 
-    Metadata.deactivate('AAA')
+    Metadata.deactivate("AAA")
 
     db.session.commit()
 
-    assert 'AAA' not in Metadata.search('a', '1')
-    assert 'AAA' not in Metadata.search('b', '2')
+    assert "AAA" not in Metadata.search("a", "1")
+    assert "AAA" not in Metadata.search("b", "2")
 
-    assert len(Metadata.get('AAA')) == 0
+    assert len(Metadata.get("AAA")) == 0

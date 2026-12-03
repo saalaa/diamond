@@ -17,10 +17,10 @@
 # You should have received a copy of the GNU General Public License along with
 # Diamond wiki. If not, see <http://www.gnu.org/licenses/>.
 
+from diamond.cli import load_fixtures
+from diamond.db import db
 from diamond.models import Document
 from diamond.redis import redis
-from diamond.db import db
-from diamond.cli import load_fixtures
 
 
 def test_drop_db(client):
@@ -33,7 +33,7 @@ def test_drop_db(client):
     # If the database was created through Alembic migrations, the marker table
     # is never removed by SQLAlchemy.
 
-    if 'alembic_version' in names:
+    if "alembic_version" in names:
         assert len(names) == 1
     else:
         assert len(names) == 0
@@ -49,17 +49,17 @@ def test_init_db(client):
     # If the database was created through Alembic migrations, the marker table
     # is never removed by SQLAlchemy.
 
-    if 'alembic_version' in names:
+    if "alembic_version" in names:
         assert len(names) == 7
     else:
         assert len(names) == 6
 
 
 def test_clear_cache(client):
-    redis.set('xxx', 42)
+    redis.set("xxx", 42)
     redis.flushdb()
 
-    assert redis.get('xxx') is None
+    assert redis.get("xxx") is None
 
 
 def test_load_fixtures(client):
